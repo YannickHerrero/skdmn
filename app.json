@@ -34,7 +34,8 @@
             "imageWidth": 76
           }
         }
-      ]
+      ],
+      "./modules/skdmn-native/plugin.js"
     ],
     "experiments": {
       "typedRoutes": true,
