@@ -121,12 +121,62 @@ const withSkdmnAccessibilityService = (config) =>
     return cfg;
   });
 
+const FOREGROUND_SERVICE_CLASS = 'expo.modules.skdmnnative.DaemonForegroundService';
+const TOGGLE_RECEIVER_CLASS = 'expo.modules.skdmnnative.ToggleReceiver';
+const TOGGLE_ACTION = 'expo.modules.skdmnnative.ACTION_TOGGLE';
+
+const withSkdmnForegroundService = (config) =>
+  withAndroidManifest(config, (cfg) => {
+    const application = AndroidConfig.Manifest.getMainApplicationOrThrow(cfg.modResults);
+    application.service = (application.service || []).filter(
+      (s) => s.$['android:name'] !== FOREGROUND_SERVICE_CLASS,
+    );
+    application.service.push({
+      $: {
+        'android:name': FOREGROUND_SERVICE_CLASS,
+        'android:exported': 'false',
+        'android:foregroundServiceType': 'specialUse',
+      },
+      property: [
+        {
+          $: {
+            'android:name': 'android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE',
+            'android:value': 'Hardware keyboard shortcut launcher daemon (sideload-only)',
+          },
+        },
+      ],
+    });
+    return cfg;
+  });
+
+const withSkdmnToggleReceiver = (config) =>
+  withAndroidManifest(config, (cfg) => {
+    const application = AndroidConfig.Manifest.getMainApplicationOrThrow(cfg.modResults);
+    application.receiver = (application.receiver || []).filter(
+      (r) => r.$['android:name'] !== TOGGLE_RECEIVER_CLASS,
+    );
+    application.receiver.push({
+      $: {
+        'android:name': TOGGLE_RECEIVER_CLASS,
+        'android:exported': 'false',
+      },
+      'intent-filter': [
+        {
+          action: [{ $: { 'android:name': TOGGLE_ACTION } }],
+        },
+      ],
+    });
+    return cfg;
+  });
+
 const withSkdmn = (config) => {
   config = withSkdmnPermissions(config);
   config = withSkdmnQueries(config);
   config = withSkdmnStrings(config);
   config = withSkdmnAccessibilityXml(config);
   config = withSkdmnAccessibilityService(config);
+  config = withSkdmnForegroundService(config);
+  config = withSkdmnToggleReceiver(config);
   return config;
 };
 
