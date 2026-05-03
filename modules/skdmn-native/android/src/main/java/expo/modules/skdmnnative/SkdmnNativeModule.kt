@@ -26,5 +26,9 @@ class SkdmnNativeModule : Module() {
     Function("setModifier") { modifier: String ->
       BindingsStore.setModifier(context, modifier)
     }
+
+    Function("getInstalledApps") {
+      PackageQuery.listLaunchableApps(context)
+    }
   }
 }
