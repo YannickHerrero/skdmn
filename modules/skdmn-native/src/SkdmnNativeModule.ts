@@ -1,12 +1,28 @@
 import { NativeModule, requireNativeModule } from 'expo';
 
-import { SkdmnNativeModuleEvents } from './SkdmnNative.types';
+import type {
+  Binding,
+  InstalledApp,
+  Modifier,
+  SkdmnNativeModuleEvents,
+} from './SkdmnNative.types';
 
 declare class SkdmnNativeModule extends NativeModule<SkdmnNativeModuleEvents> {
-  PI: number;
-  hello(): string;
-  setValueAsync(value: string): Promise<void>;
+  getInstalledApps(): InstalledApp[];
+  isAccessibilityEnabled(): Promise<boolean>;
+  openAccessibilitySettings(): void;
+
+  getBindings(): Binding[];
+  setBindings(bindings: Binding[]): void;
+
+  getModifier(): Modifier;
+  setModifier(modifier: Modifier): void;
+
+  isDaemonEnabled(): boolean;
+  setDaemonEnabled(enabled: boolean): void;
+
+  startKeyCapture(): void;
+  cancelKeyCapture(): void;
 }
 
-// This call loads the native module object from the JSI.
 export default requireNativeModule<SkdmnNativeModule>('SkdmnNative');

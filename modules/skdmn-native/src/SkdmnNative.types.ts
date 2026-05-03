@@ -1,19 +1,31 @@
-import type { StyleProp, ViewStyle } from 'react-native';
+export type Modifier = 'ALT' | 'CTRL' | 'SHIFT' | 'META';
 
-export type OnLoadEventPayload = {
-  url: string;
+export type Binding = {
+  id: string;
+  modifiers: Modifier[];
+  keyCode: number;
+  keyLabel: string;
+  packageName: string;
+  appLabel: string;
+};
+
+export type InstalledApp = {
+  packageName: string;
+  label: string;
+  iconBase64: string | null;
+};
+
+export type CapturedKey = {
+  keyCode: number;
+  keyLabel: string;
+  modifiers: Modifier[];
+};
+
+export type DaemonState = {
+  enabled: boolean;
 };
 
 export type SkdmnNativeModuleEvents = {
-  onChange: (params: ChangeEventPayload) => void;
-};
-
-export type ChangeEventPayload = {
-  value: string;
-};
-
-export type SkdmnNativeViewProps = {
-  url: string;
-  onLoad: (event: { nativeEvent: OnLoadEventPayload }) => void;
-  style?: StyleProp<ViewStyle>;
+  onKeyCaptured: (key: CapturedKey) => void;
+  onDaemonStateChanged: (state: DaemonState) => void;
 };
