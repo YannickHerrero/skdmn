@@ -11,6 +11,27 @@ class SkdmnNativeModule : Module() {
     Name("SkdmnNative")
     Events("onKeyCaptured", "onDaemonStateChanged")
 
+    OnCreate {
+      EventBus.onKeyCaptured = { keyCode, keyLabel, modifiers ->
+        sendEvent(
+          "onKeyCaptured",
+          mapOf(
+            "keyCode" to keyCode,
+            "keyLabel" to keyLabel,
+            "modifiers" to modifiers,
+          ),
+        )
+      }
+      EventBus.onDaemonStateChanged = { enabled ->
+        sendEvent("onDaemonStateChanged", mapOf("enabled" to enabled))
+      }
+    }
+
+    OnDestroy {
+      EventBus.onKeyCaptured = null
+      EventBus.onDaemonStateChanged = null
+    }
+
     Function("getBindings") {
       BindingsStore.getBindings(context).map { it.toMap() }
     }
@@ -37,6 +58,14 @@ class SkdmnNativeModule : Module() {
 
     Function("openAccessibilitySettings") {
       AccessibilityHelper.openSettings(context)
+    }
+
+    Function("startKeyCapture") {
+      BindingsStore.setCaptureMode(context, true)
+    }
+
+    Function("cancelKeyCapture") {
+      BindingsStore.setCaptureMode(context, false)
     }
   }
 }
