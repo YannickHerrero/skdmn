@@ -29,7 +29,20 @@ const REQUIRED_PERMISSIONS = [
 ];
 
 const withSkdmnPermissions = (config) =>
-  AndroidConfig.Permissions.withPermissions(config, REQUIRED_PERMISSIONS);
+  withAndroidManifest(config, (cfg) => {
+    const manifest = cfg.modResults.manifest;
+    manifest['uses-permission'] = manifest['uses-permission'] || [];
+    const present = new Set(
+      manifest['uses-permission'].map((p) => p.$['android:name']),
+    );
+    for (const name of REQUIRED_PERMISSIONS) {
+      if (!present.has(name)) {
+        manifest['uses-permission'].push({ $: { 'android:name': name } });
+        present.add(name);
+      }
+    }
+    return cfg;
+  });
 
 /** Backstop visibility for systems where QUERY_ALL_PACKAGES is unavailable. */
 const withSkdmnQueries = (config) =>
