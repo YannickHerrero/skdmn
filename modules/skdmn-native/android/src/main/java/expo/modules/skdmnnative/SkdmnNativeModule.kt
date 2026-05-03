@@ -30,5 +30,13 @@ class SkdmnNativeModule : Module() {
     Function("getInstalledApps") {
       PackageQuery.listLaunchableApps(context)
     }
+
+    AsyncFunction("isAccessibilityEnabled") {
+      AccessibilityHelper.isEnabled(context)
+    }
+
+    Function("openAccessibilitySettings") {
+      AccessibilityHelper.openSettings(context)
+    }
   }
 }
