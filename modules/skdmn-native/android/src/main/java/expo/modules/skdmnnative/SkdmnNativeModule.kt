@@ -67,5 +67,19 @@ class SkdmnNativeModule : Module() {
     Function("cancelKeyCapture") {
       BindingsStore.setCaptureMode(context, false)
     }
+
+    Function("isDaemonEnabled") {
+      BindingsStore.isDaemonEnabled(context)
+    }
+
+    Function("setDaemonEnabled") { enabled: Boolean ->
+      BindingsStore.setDaemonEnabled(context, enabled)
+      if (enabled) {
+        DaemonForegroundService.start(context)
+      } else {
+        DaemonForegroundService.stop(context)
+      }
+      EventBus.onDaemonStateChanged?.invoke(enabled)
+    }
   }
 }
