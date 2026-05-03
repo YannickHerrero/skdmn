@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android", "web"],
+  "apple": {
+    "modules": ["SkdmnNativeModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.skdmnnative.SkdmnNativeModule"]
+  }
+}
