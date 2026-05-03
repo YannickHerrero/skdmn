@@ -2,6 +2,8 @@ import { Link, Stack, useRouter, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import {
   FlatList,
+  PermissionsAndroid,
+  Platform,
   Pressable,
   StyleSheet,
   Switch,
@@ -36,6 +38,16 @@ export default function HomeScreen() {
     useCallback(() => {
       refreshAccessibility();
     }, [refreshAccessibility]),
+  );
+
+  const handleToggleDaemon = useCallback(
+    async (enabled: boolean) => {
+      if (enabled && Platform.OS === 'android' && Platform.Version >= 33) {
+        await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+      }
+      setDaemonEnabled(enabled);
+    },
+    [setDaemonEnabled],
   );
 
   return (
@@ -75,7 +87,7 @@ export default function HomeScreen() {
               {daemonEnabled ? 'Listening for shortcuts' : 'Disabled — shortcuts ignored'}
             </ThemedText>
           </View>
-          <Switch value={daemonEnabled} onValueChange={setDaemonEnabled} />
+          <Switch value={daemonEnabled} onValueChange={handleToggleDaemon} />
         </View>
 
         <FlatList
